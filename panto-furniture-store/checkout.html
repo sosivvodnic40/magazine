@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Оформление заказа - Panto</title>
+	<link rel="stylesheet" href="./css/main.css">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			font-family: 'Inter', sans-serif;
+			background: linear-gradient(135deg, #0d1b2e 0%, #1e3a5f 50%, #0f1b2e 100%);
+			min-height: 100vh;
+			color: #ffffff;
+			padding: 40px 20px;
+		}
+
+		body::before {
+			content: '';
+			position: fixed;
+			top: 0;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			background: 
+				radial-gradient(circle at 20% 50%, rgba(100, 181, 246, 0.15) 0%, transparent 50%),
+				radial-gradient(circle at 80% 80%, rgba(144, 202, 249, 0.1) 0%, transparent 50%);
+			pointer-events: none;
+			z-index: 0;
+		}
+
+		.checkout-container {
+			max-width: 1200px;
+			margin: 0 auto;
+			position: relative;
+			z-index: 1;
+		}
+
+		.back-link {
+			display: inline-flex;
+			align-items: center;
+			gap: 10px;
+			color: rgba(255, 255, 255, 0.7);
+			margin-bottom: 40px;
+			text-decoration: none;
+			transition: all 0.3s ease;
+		}
+
+		.back-link:hover {
+			color: #ffffff;
+			transform: translateX(-5px);
+		}
+
+		.checkout-header {
+			text-align: center;
+			margin-bottom: 60px;
+		}
+
+		.checkout-title {
+			font-family: 'Playfair Display', serif;
+			font-size: 64px;
+			font-weight: 700;
+			color: #ffffff;
+			margin-bottom: 15px;
+			letter-spacing: -2px;
+		}
+
+		.checkout-subtitle {
+			font-family: 'Inter', sans-serif;
+			font-size: 18px;
+			color: rgba(255, 255, 255, 0.7);
+			font-weight: 300;
+			font-style: italic;
+		}
+
+		.checkout-steps {
+			display: flex;
+			justify-content: center;
+			gap: 30px;
+			margin-bottom: 60px;
+			flex-wrap: wrap;
+		}
+
+		.step {
+			display: flex;
+			align-items: center;
+			gap: 15px;
+			position: relative;
+		}
+
+		.step-number {
+			width: 50px;
+			height: 50px;
+			border-radius: 50%;
+			background: rgba(255, 255, 255, 0.1);
+			border: 2px solid rgba(255, 255, 255, 0.2);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: 600;
+			font-size: 20px;
+			transition: all 0.3s ease;
+		}
+
+		.step.active .step-number {
+			background: rgba(100, 181, 246, 0.3);
+			border-color: #64b5f6;
+			color: #64b5f6;
+		}
+
+		.step.completed .step-number {
+			background: rgba(76, 175, 80, 0.3);
+			border-color: #4caf50;
+			color: #4caf50;
+		}
+
+		.step-label {
+			font-size: 16px;
+			color: rgba(255, 255, 255, 0.6);
+			transition: color 0.3s ease;
+		}
+
+		.step.active .step-label {
+			color: #ffffff;
+			font-weight: 600;
+		}
+
+		.step.completed .step-label {
+			color: rgba(255, 255, 255, 0.8);
+		}
+
+		.checkout-content {
+			display: grid;
+			grid-template-columns: 1fr 400px;
+			gap: 40px;
+		}
+
+		@media (max-width: 968px) {
+			.checkout-content {
+				grid-template-columns: 1fr;
+			}
+		}
+
+		.checkout-form-section {
+			background: rgba(255, 255, 255, 0.08);
+			backdrop-filter: blur(20px);
+			border-radius: 24px;
+			padding: 40px;
+			border: 1px solid rgba(255, 255, 255, 0.15);
+			display: none;
+		}
+
+		.checkout-form-section.active {
+			display: block;
+		}
+
+		.section-title {
+			font-family: 'Playfair Display', serif;
+			font-size: 32px;
+			font-weight: 600;
+			margin-bottom: 30px;
+			color: #ffffff;
+			padding-bottom: 20px;
+			border-bottom: 2px solid rgba(100, 181, 246, 0.3);
+		}
+
+		.form-group {
+			margin-bottom: 25px;
+		}
+
+		.form-label {
+			display: block;
+			margin-bottom: 10px;
+			font-weight: 500;
+			color: rgba(255, 255, 255, 0.8);
+			font-size: 14px;
+			letter-spacing: 0.5px;
+			text-transform: uppercase;
+		}
+
+		.form-input,
+		.form-select,
+		.form-textarea {
+			width: 100%;
+			padding: 16px 20px;
+			border-radius: 12px;
+			border: 1px solid rgba(255, 255, 255, 0.15);
+			font-size: 16px;
+			background: rgba(255, 255, 255, 0.08);
+			color: #ffffff;
+			transition: all 0.3s ease;
+			font-family: 'Inter', sans-serif;
+		}
+
+		.form-input:focus,
+		.form-select:focus,
+		.form-textarea:focus {
+			outline: none;
+			border-color: #64b5f6;
+			background: rgba(255, 255, 255, 0.12);
+			box-shadow: 0 0 0 4px rgba(100, 181, 246, 0.15);
+		}
+
+		.form-input::placeholder,
+		.form-textarea::placeholder {
+			color: rgba(255, 255, 255, 0.4);
+		}
+
+		.form-row {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 20px;
+		}
+
+		@media (max-width: 768px) {
+			.form-row {
+				grid-template-columns: 1fr;
+			}
+		}
+
+		.payment-methods {
+			display: grid;
+			gap: 15px;
+			margin-bottom: 30px;
+		}
+
+		.payment-method {
+			padding: 20px;
+			background: rgba(255, 255, 255, 0.05);
+			border-radius: 12px;
+			border: 2px solid rgba(255, 255, 255, 0.1);
+			cursor: pointer;
+			transition: all 0.3s ease;
+			display: flex;
+			align-items: center;
+			gap: 15px;
+		}
+
+		.payment-method:hover {
+			background: rgba(255, 255, 255, 0.08);
+			border-color: rgba(100, 181, 246, 0.3);
+		}
+
+		.payment-method.selected {
+			background: rgba(100, 181, 246, 0.15);
+			border-color: #64b5f6;
+		}
+
+		.payment-method input[type="radio"] {
+			width: 20px;
+			height: 20px;
+			cursor: pointer;
+		}
+
+		.payment-method-label {
+			flex: 1;
+			font-weight: 500;
+		}
+
+		.payment-icon {
+			font-size: 24px;
+		}
+
+		.order-summary {
+			background: rgba(255, 255, 255, 0.08);
+			backdrop-filter: blur(20px);
+			border-radius: 24px;
+			padding: 40px;
+			border: 1px solid rgba(255, 255, 255, 0.15);
+			height: fit-content;
+			position: sticky;
+			top: 20px;
+		}
+
+		.summary-title {
+			font-family: 'Playfair Display', serif;
+			font-size: 28px;
+			font-weight: 600;
+			margin-bottom: 30px;
+			color: #ffffff;
+			padding-bottom: 20px;
+			border-bottom: 2px solid rgba(100, 181, 246, 0.3);
+		}
+
+		.summary-items {
+			margin-bottom: 30px;
+		}
+
+		.summary-item {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			padding: 15px 0;
+			border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+		}
+
+		.summary-item:last-child {
+			border-bottom: none;
+		}
+
+		.summary-item__info {
+			flex: 1;
+		}
+
+		.summary-item__title {
+			font-weight: 500;
+			margin-bottom: 5px;
+		}
+
+		.summary-item__quantity {
+			font-size: 14px;
+			color: rgba(255, 255, 255, 0.6);
+		}
+
+		.summary-item__price {
+			font-weight: 600;
+			color: #64b5f6;
+		}
+
+		.summary-row {
+			display: flex;
+			justify-content: space-between;
+			margin-bottom: 15px;
+			font-size: 16px;
+		}
+
+		.summary-label {
+			color: rgba(255, 255, 255, 0.7);
+		}
+
+		.summary-value {
+			color: #ffffff;
+			font-weight: 600;
+		}
+
+		.summary-total {
+			display: flex;
+			justify-content: space-between;
+			margin-top: 30px;
+			padding-top: 20px;
+			border-top: 2px solid rgba(100, 181, 246, 0.3);
+		}
+
+		.summary-total-label {
+			font-family: 'Playfair Display', serif;
+			font-size: 24px;
+			font-weight: 600;
+			color: #ffffff;
+		}
+
+		.summary-total-value {
+			font-family: 'Playfair Display', serif;
+			font-size: 32px;
+			font-weight: 700;
+			color: #64b5f6;
+		}
+
+		.checkout-actions {
+			display: flex;
+			gap: 15px;
+			justify-content: space-between;
+			margin-top: 40px;
+		}
+
+		.btn {
+			padding: 16px 40px;
+			border-radius: 12px;
+			font-size: 16px;
+			font-weight: 600;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			text-transform: uppercase;
+			letter-spacing: 1px;
+			border: none;
+			font-family: 'Inter', sans-serif;
+		}
+
+		.btn--back {
+			background: transparent;
+			color: rgba(255, 255, 255, 0.6);
+			border: 1px solid rgba(255, 255, 255, 0.2);
+		}
+
+		.btn--back:hover {
+			color: #ffffff;
+			border-color: rgba(255, 255, 255, 0.4);
+		}
+
+		.btn--next {
+			background: transparent;
+			color: #ffffff;
+			border: 1px solid rgba(100, 181, 246, 0.5);
+		}
+
+		.btn--next:hover {
+			background: rgba(100, 181, 246, 0.2);
+			border-color: #64b5f6;
+			transform: translateY(-2px);
+			box-shadow: 0 8px 20px rgba(100, 181, 246, 0.3);
+		}
+
+		.btn--submit {
+			background: transparent;
+			color: #ffffff;
+			border: 1px solid rgba(76, 175, 80, 0.5);
+			width: 100%;
+		}
+
+		.btn--submit:hover {
+			background: rgba(76, 175, 80, 0.2);
+			border-color: #4caf50;
+			transform: translateY(-2px);
+			box-shadow: 0 8px 20px rgba(76, 175, 80, 0.3);
+		}
+
+		.btn:disabled {
+			opacity: 0.5;
+			cursor: not-allowed;
+		}
+
+		.confirmation-section {
+			text-align: center;
+		}
+
+		.confirmation-icon {
+			font-size: 80px;
+			margin-bottom: 30px;
+		}
+
+		.confirmation-title {
+			font-family: 'Playfair Display', serif;
+			font-size: 48px;
+			font-weight: 700;
+			color: #4caf50;
+			margin-bottom: 20px;
+		}
+
+		.confirmation-text {
+			font-size: 18px;
+			color: rgba(255, 255, 255, 0.7);
+			margin-bottom: 40px;
+		}
+
+		.error-message {
+			background: rgba(244, 67, 54, 0.2);
+			border: 1px solid rgba(244, 67, 54, 0.5);
+			color: #f44336;
+			padding: 16px 24px;
+			border-radius: 12px;
+			margin-bottom: 30px;
+			display: none;
+		}
+
+		.error-message.show {
+			display: block;
+		}
+	</style>
+</head>
+<body>
+	<div class="checkout-container">
+		<a href="cart.html" class="back-link">
+			<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+				<path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+			</svg>
+			Вернуться в корзину
+		</a>
+
+		<div class="checkout-header">
+			<h1 class="checkout-title">Оформление заказа</h1>
+			<div class="checkout-subtitle">Заполните данные для завершения покупки</div>
+		</div>
+
+		<div class="checkout-steps">
+			<div class="step active" data-step="1">
+				<div class="step-number">1</div>
+				<div class="step-label">Доставка</div>
+			</div>
+			<div class="step" data-step="2">
+				<div class="step-number">2</div>
+				<div class="step-label">Оплата</div>
+			</div>
+			<div class="step" data-step="3">
+				<div class="step-number">3</div>
+				<div class="step-label">Подтверждение</div>
+			</div>
+		</div>
+
+		<div class="error-message" id="errorMessage"></div>
+
+		<div class="checkout-content">
+			<div class="checkout-forms">
+				<!-- Шаг 1: Доставка -->
+				<div class="checkout-form-section active" id="step1">
+					<h2 class="section-title">Адрес доставки</h2>
+					<form id="deliveryForm">
+						<div class="form-group">
+							<label class="form-label">Полное имя *</label>
+							<input type="text" class="form-input" id="fullName" name="fullName" required placeholder="Иван Иванов">
+						</div>
+						<div class="form-group">
+							<label class="form-label">Телефон *</label>
+							<input type="tel" class="form-input" id="phone" name="phone" required placeholder="+7 (999) 999-99-99">
+						</div>
+						<div class="form-group">
+							<label class="form-label">Email *</label>
+							<input type="email" class="form-input" id="email" name="email" required placeholder="example@mail.com">
+						</div>
+						<div class="form-group">
+							<label class="form-label">Страна *</label>
+							<input type="text" class="form-input" id="country" name="country" required placeholder="Россия">
+						</div>
+						<div class="form-group">
+							<label class="form-label">Город *</label>
+							<input type="text" class="form-input" id="city" name="city" required placeholder="Москва">
+						</div>
+						<div class="form-group">
+							<label class="form-label">Адрес *</label>
+							<input type="text" class="form-input" id="address" name="address" required placeholder="Улица, дом, квартира">
+						</div>
+						<div class="form-group">
+							<label class="form-label">Почтовый индекс</label>
+							<input type="text" class="form-input" id="postalCode" name="postalCode" placeholder="123456">
+						</div>
+						<div class="form-group">
+							<label class="form-label">Комментарий к заказу</label>
+							<textarea class="form-textarea" id="comment" name="comment" rows="4" placeholder="Дополнительная информация для доставки"></textarea>
+						</div>
+					</form>
+					<div class="checkout-actions">
+						<button type="button" class="btn btn--back" onclick="goToCart()">Назад</button>
+						<button type="button" class="btn btn--next" onclick="nextStep()">Далее →</button>
+					</div>
+				</div>
+
+				<!-- Шаг 2: Оплата -->
+				<div class="checkout-form-section" id="step2">
+					<h2 class="section-title">Способ оплаты</h2>
+					<div class="payment-methods">
+						<label class="payment-method" onclick="selectPayment('card')">
+							<input type="radio" name="payment" value="card" id="paymentCard" required>
+							<span class="payment-icon">💳</span>
+							<span class="payment-method-label">Банковская карта</span>
+						</label>
+						<label class="payment-method" onclick="selectPayment('cash')">
+							<input type="radio" name="payment" value="cash" id="paymentCash">
+							<span class="payment-icon">💵</span>
+							<span class="payment-method-label">Наличными при получении</span>
+						</label>
+						<label class="payment-method" onclick="selectPayment('online')">
+							<input type="radio" name="payment" value="online" id="paymentOnline">
+							<span class="payment-icon">🌐</span>
+							<span class="payment-method-label">Онлайн платеж</span>
+						</label>
+					</div>
+					<div id="cardDetails" style="display: none;">
+						<div class="form-group">
+							<label class="form-label">Номер карты *</label>
+							<input type="text" class="form-input" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+						</div>
+						<div class="form-row">
+							<div class="form-group">
+								<label class="form-label">Срок действия *</label>
+								<input type="text" class="form-input" id="cardExpiry" placeholder="MM/YY" maxlength="5">
+							</div>
+							<div class="form-group">
+								<label class="form-label">CVV *</label>
+								<input type="text" class="form-input" id="cardCVV" placeholder="123" maxlength="3">
+							</div>
+						</div>
+						<div class="form-group">
+							<label class="form-label">Имя на карте *</label>
+							<input type="text" class="form-input" id="cardName" placeholder="IVAN IVANOV">
+						</div>
+					</div>
+					<div class="checkout-actions">
+						<button type="button" class="btn btn--back" onclick="prevStep()">← Назад</button>
+						<button type="button" class="btn btn--next" onclick="nextStep()">Далее →</button>
+					</div>
+				</div>
+
+				<!-- Шаг 3: Подтверждение -->
+				<div class="checkout-form-section" id="step3">
+					<h2 class="section-title">Подтверждение заказа</h2>
+					<div id="orderReview"></div>
+					<div class="checkout-actions">
+						<button type="button" class="btn btn--back" onclick="prevStep()">← Назад</button>
+						<button type="button" class="btn btn--submit" onclick="submitOrder()">Подтвердить заказ →</button>
+					</div>
+				</div>
+
+				<!-- Подтверждение успеха -->
+				<div class="checkout-form-section confirmation-section" id="step4" style="display: none;">
+					<div class="confirmation-icon">✅</div>
+					<h2 class="confirmation-title">Заказ успешно оформлен!</h2>
+					<p class="confirmation-text">Спасибо за ваш заказ. Мы свяжемся с вами в ближайшее время.</p>
+					<div class="checkout-actions">
+						<a href="index.html" class="btn btn--next" style="text-decoration: none; display: inline-block;">Вернуться в магазин</a>
+					</div>
+				</div>
+			</div>
+
+			<div class="order-summary">
+				<h2 class="summary-title">Ваш заказ</h2>
+				<div class="summary-items" id="summaryItems"></div>
+				<div class="summary-row">
+					<span class="summary-label">Товаров:</span>
+					<span class="summary-value" id="summaryItemsCount">0</span>
+				</div>
+				<div class="summary-row">
+					<span class="summary-label">Доставка:</span>
+					<span class="summary-value" id="summaryDelivery">$0</span>
+				</div>
+				<div class="summary-total">
+					<span class="summary-total-label">Итого:</span>
+					<span class="summary-total-value" id="summaryTotal">$0</span>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script src="./js/checkout.js"></script>
+</body>
+</html>

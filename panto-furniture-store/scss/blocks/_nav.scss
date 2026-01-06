@@ -1,0 +1,23 @@
+.nav {
+	display: grid;
+	grid-template-columns: 2fr 8fr 2fr;
+	gap: 20px;
+	align-items: center;
+
+	@include tablet() {
+		grid-template-columns: 1fr auto;
+	}
+}
+
+.nav__logo {
+	align-self: center;
+}
+
+.nav__btn {
+	display: none;
+	justify-self: end;
+
+	@include tablet() {
+		display: block;
+	}
+}

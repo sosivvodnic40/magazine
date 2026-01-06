@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Профиль - Panto</title>
+	<link rel="stylesheet" href="./css/main.css">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			font-family: 'Inter', sans-serif;
+			background: linear-gradient(135deg, #0d1b2e 0%, #1e3a5f 50%, #0f1b2e 100%);
+			min-height: 100vh;
+			color: #ffffff;
+			position: relative;
+			overflow-x: hidden;
+		}
+
+		body::before {
+			content: '';
+			position: fixed;
+			top: 0;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			background: 
+				radial-gradient(circle at 20% 50%, rgba(100, 181, 246, 0.15) 0%, transparent 50%),
+				radial-gradient(circle at 80% 80%, rgba(144, 202, 249, 0.1) 0%, transparent 50%),
+				radial-gradient(circle at 50% 20%, rgba(187, 222, 251, 0.08) 0%, transparent 50%);
+			pointer-events: none;
+			z-index: 0;
+		}
+
+		.profile-wrapper {
+			position: relative;
+			z-index: 1;
+			padding: 60px 20px;
+			max-width: 1200px;
+			margin: 0 auto;
+		}
+
+		.profile-hero {
+			text-align: center;
+			margin-bottom: 80px;
+			position: relative;
+		}
+
+		.profile-welcome {
+			font-family: 'Inter', sans-serif;
+			font-size: 14px;
+			letter-spacing: 4px;
+			text-transform: uppercase;
+			color: rgba(255, 255, 255, 0.6);
+			margin-bottom: 20px;
+			font-weight: 300;
+		}
+
+		.profile-main-title {
+			font-family: 'Playfair Display', serif;
+			font-size: 72px;
+			font-weight: 700;
+			color: #ffffff;
+			margin-bottom: 15px;
+			letter-spacing: -2px;
+			line-height: 1.1;
+		}
+
+		.profile-subtitle {
+			font-family: 'Inter', sans-serif;
+			font-size: 18px;
+			color: rgba(255, 255, 255, 0.7);
+			font-weight: 300;
+			letter-spacing: 1px;
+			font-style: italic;
+		}
+
+		.profile-avatar-container {
+			margin: 50px auto 30px;
+			position: relative;
+			display: inline-block;
+		}
+
+		.profile-avatar {
+			width: 160px;
+			height: 160px;
+			border-radius: 50%;
+			background: linear-gradient(135deg, #64b5f6 0%, #42a5f5 50%, #2196f3 100%);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 64px;
+			color: white;
+			font-weight: 700;
+			border: 4px solid rgba(255, 255, 255, 0.2);
+			box-shadow: 0 20px 60px rgba(100, 181, 246, 0.4);
+			position: relative;
+			overflow: hidden;
+		}
+
+		.profile-avatar::before {
+			content: '';
+			position: absolute;
+			top: -50%;
+			left: -50%;
+			width: 200%;
+			height: 200%;
+			background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+			animation: shimmer 3s infinite;
+		}
+
+		@keyframes shimmer {
+			0%, 100% { transform: rotate(0deg); }
+			50% { transform: rotate(180deg); }
+		}
+
+		.profile-name {
+			font-family: 'Playfair Display', serif;
+			font-size: 36px;
+			font-weight: 600;
+			color: #ffffff;
+			margin-bottom: 8px;
+		}
+
+		.profile-email {
+			font-family: 'Inter', sans-serif;
+			font-size: 16px;
+			color: rgba(255, 255, 255, 0.6);
+			font-weight: 300;
+		}
+
+		.profile-content {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 40px;
+			margin-bottom: 60px;
+		}
+
+		@media (max-width: 968px) {
+			.profile-content {
+				grid-template-columns: 1fr;
+			}
+		}
+
+		.profile-card {
+			background: rgba(255, 255, 255, 0.08);
+			backdrop-filter: blur(20px);
+			border-radius: 24px;
+			padding: 40px;
+			border: 1px solid rgba(255, 255, 255, 0.15);
+			box-shadow: 0 20px 60px rgba(100, 181, 246, 0.15);
+			transition: all 0.3s ease;
+		}
+
+		.profile-card:hover {
+			background: rgba(255, 255, 255, 0.08);
+			transform: translateY(-5px);
+			box-shadow: 0 30px 80px rgba(100, 181, 246, 0.2);
+			border-color: rgba(100, 181, 246, 0.3);
+		}
+
+		.profile-card__title {
+			font-family: 'Playfair Display', serif;
+			font-size: 28px;
+			font-weight: 600;
+			margin-bottom: 30px;
+			color: #ffffff;
+			padding-bottom: 20px;
+			border-bottom: 2px solid rgba(100, 181, 246, 0.3);
+			position: relative;
+		}
+
+		.profile-card__title::after {
+			content: '';
+			position: absolute;
+			bottom: -2px;
+			left: 0;
+			width: 60px;
+			height: 2px;
+			background: #64b5f6;
+		}
+
+		.profile-info {
+			display: grid;
+			gap: 20px;
+		}
+
+		.profile-info__item {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			padding: 20px;
+			background: rgba(255, 255, 255, 0.05);
+			border-radius: 12px;
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			transition: all 0.3s ease;
+		}
+
+		.profile-info__item:hover {
+			background: rgba(255, 255, 255, 0.06);
+			border-color: rgba(100, 181, 246, 0.4);
+		}
+
+		.profile-info__label {
+			font-family: 'Inter', sans-serif;
+			font-weight: 400;
+			color: rgba(255, 255, 255, 0.6);
+			font-size: 14px;
+			letter-spacing: 0.5px;
+			text-transform: uppercase;
+		}
+
+		.profile-info__value {
+			font-family: 'Inter', sans-serif;
+			color: #ffffff;
+			font-weight: 500;
+			font-size: 16px;
+		}
+
+		.profile-form__group {
+			margin-bottom: 25px;
+		}
+
+		.profile-form__label {
+			display: block;
+			margin-bottom: 10px;
+			font-family: 'Inter', sans-serif;
+			font-weight: 500;
+			color: rgba(255, 255, 255, 0.8);
+			font-size: 14px;
+			letter-spacing: 0.5px;
+			text-transform: uppercase;
+		}
+
+		.profile-form__input,
+		.profile-form__textarea {
+			width: 100%;
+			padding: 16px 20px;
+			border-radius: 12px;
+			border: 1px solid rgba(255, 255, 255, 0.15);
+			font-size: 16px;
+			background: rgba(255, 255, 255, 0.08);
+			color: #ffffff;
+			transition: all 0.3s ease;
+			font-family: 'Inter', sans-serif;
+		}
+
+		.profile-form__input::placeholder,
+		.profile-form__textarea::placeholder {
+			color: rgba(255, 255, 255, 0.4);
+		}
+
+		.profile-form__input:focus,
+		.profile-form__textarea:focus {
+			outline: none;
+			border-color: #64b5f6;
+			background: rgba(255, 255, 255, 0.08);
+			box-shadow: 0 0 0 4px rgba(100, 181, 246, 0.15);
+		}
+
+		.profile-form__textarea {
+			min-height: 120px;
+			resize: vertical;
+		}
+
+		.profile-actions {
+			display: flex;
+			gap: 15px;
+			justify-content: flex-end;
+			margin-top: 30px;
+		}
+
+		.btn--save {
+			background: transparent;
+			color: #ffffff;
+			padding: 14px 40px;
+			border-radius: 8px;
+			font-size: 14px;
+			font-weight: 600;
+			border: 1px solid rgba(100, 181, 246, 0.5);
+			cursor: pointer;
+			transition: all 0.3s ease;
+			text-transform: uppercase;
+			letter-spacing: 1px;
+			font-family: 'Inter', sans-serif;
+		}
+
+		.btn--save:hover {
+			background: rgba(100, 181, 246, 0.2);
+			border-color: #64b5f6;
+			transform: translateY(-2px);
+			box-shadow: 0 8px 20px rgba(100, 181, 246, 0.3);
+		}
+
+		.btn--cancel {
+			background: transparent;
+			color: rgba(255, 255, 255, 0.6);
+			padding: 14px 40px;
+			border-radius: 8px;
+			font-size: 14px;
+			font-weight: 600;
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			cursor: pointer;
+			transition: all 0.3s ease;
+			text-transform: uppercase;
+			letter-spacing: 1px;
+			font-family: 'Inter', sans-serif;
+		}
+
+		.btn--cancel:hover {
+			color: #ffffff;
+			border-color: rgba(255, 255, 255, 0.4);
+		}
+
+		.btn--edit {
+			background: transparent;
+			color: #ffffff;
+			padding: 12px 30px;
+			border-radius: 8px;
+			font-size: 14px;
+			font-weight: 600;
+			border: 1px solid rgba(100, 181, 246, 0.4);
+			cursor: pointer;
+			transition: all 0.3s ease;
+			text-transform: uppercase;
+			letter-spacing: 1px;
+			font-family: 'Inter', sans-serif;
+			margin-top: 20px;
+		}
+
+		.btn--edit:hover {
+			background: rgba(100, 181, 246, 0.15);
+			border-color: #64b5f6;
+			transform: translateY(-2px);
+			box-shadow: 0 6px 16px rgba(100, 181, 246, 0.25);
+		}
+
+		.edit-mode {
+			display: none;
+		}
+
+		.edit-mode.active {
+			display: block;
+		}
+
+		.view-mode.active {
+			display: block;
+		}
+
+		.view-mode {
+			display: none;
+		}
+
+		.success-message {
+			background: rgba(76, 175, 80, 0.2);
+			border: 1px solid rgba(76, 175, 80, 0.5);
+			color: #4caf50;
+			padding: 16px 24px;
+			border-radius: 12px;
+			margin-bottom: 30px;
+			display: none;
+			text-align: center;
+			font-weight: 500;
+		}
+
+		.success-message.show {
+			display: block;
+			animation: fadeIn 0.3s ease;
+		}
+
+		@keyframes fadeIn {
+			from { opacity: 0; transform: translateY(-10px); }
+			to { opacity: 1; transform: translateY(0); }
+		}
+
+		.back-link {
+			display: inline-flex;
+			align-items: center;
+			gap: 10px;
+			color: rgba(255, 255, 255, 0.7);
+			margin-bottom: 40px;
+			font-weight: 400;
+			text-decoration: none;
+			transition: all 0.3s ease;
+			font-family: 'Inter', sans-serif;
+		}
+
+		.back-link:hover {
+			color: #ffffff;
+			transform: translateX(-5px);
+		}
+
+		.back-link svg {
+			transition: transform 0.3s ease;
+		}
+
+		.back-link:hover svg {
+			transform: translateX(-3px);
+		}
+
+		@media (max-width: 768px) {
+			.profile-main-title {
+				font-size: 48px;
+			}
+
+			.profile-card {
+				padding: 30px 20px;
+			}
+
+			.profile-avatar {
+				width: 120px;
+				height: 120px;
+				font-size: 48px;
+			}
+		}
+
+		.stats-grid {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 20px;
+			margin-top: 30px;
+		}
+
+		@media (max-width: 768px) {
+			.stats-grid {
+				grid-template-columns: 1fr;
+			}
+		}
+
+		.stat-item {
+			text-align: center;
+			padding: 25px;
+			background: rgba(255, 255, 255, 0.06);
+			border-radius: 16px;
+			border: 1px solid rgba(100, 181, 246, 0.2);
+			transition: all 0.3s ease;
+		}
+
+		.stat-item:hover {
+			background: rgba(255, 255, 255, 0.1);
+			border-color: rgba(100, 181, 246, 0.4);
+			transform: translateY(-3px);
+		}
+
+		.stat-value {
+			font-family: 'Playfair Display', serif;
+			font-size: 42px;
+			font-weight: 700;
+			color: #64b5f6;
+			margin-bottom: 8px;
+		}
+
+		.stat-label {
+			font-family: 'Inter', sans-serif;
+			font-size: 12px;
+			color: rgba(255, 255, 255, 0.6);
+			text-transform: uppercase;
+			letter-spacing: 1px;
+		}
+	</style>
+</head>
+<body>
+
+<div class="profile-wrapper">
+	<div class="back-link" onclick="history.back()">
+		<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+			<path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+		</svg>
+		Назад
+	</div>
+
+	<div class="profile-hero">
+		<div class="profile-welcome">Добро пожаловать</div>
+		<h1 class="profile-main-title">Мой Профиль</h1>
+		<div class="profile-subtitle">Управляйте своими данными</div>
+
+		<div class="profile-avatar-container">
+			<div class="profile-avatar" id="profileAvatar">U</div>
+		</div>
+
+		<div class="profile-name" id="profileName">Загрузка...</div>
+		<div class="profile-email" id="profileEmail">Загрузка...</div>
+	</div>
+
+	<div class="success-message" id="successMessage">
+		Профиль успешно обновлен!
+	</div>
+
+	<div class="profile-content">
+		<div class="profile-card">
+			<h2 class="profile-card__title">Личная информация</h2>
+			
+			<div class="view-mode active" id="viewMode">
+				<div class="profile-info">
+					<div class="profile-info__item">
+						<span class="profile-info__label">Имя</span>
+						<span class="profile-info__value" id="viewName">-</span>
+					</div>
+					<div class="profile-info__item">
+						<span class="profile-info__label">Email</span>
+						<span class="profile-info__value" id="viewEmail">-</span>
+					</div>
+					<div class="profile-info__item">
+						<span class="profile-info__label">Телефон</span>
+						<span class="profile-info__value" id="viewPhone">-</span>
+					</div>
+					<div class="profile-info__item">
+						<span class="profile-info__label">Адрес</span>
+						<span class="profile-info__value" id="viewAddress">-</span>
+					</div>
+				</div>
+				<button class="btn--edit" id="editBtn">Редактировать</button>
+			</div>
+
+			<form class="edit-mode" id="editMode">
+				<div class="profile-form__group">
+					<label class="profile-form__label">Имя</label>
+					<input type="text" class="profile-form__input" id="inputName" name="name" placeholder="Введите ваше имя">
+				</div>
+
+				<div class="profile-form__group">
+					<label class="profile-form__label">Email</label>
+					<input type="email" class="profile-form__input" id="inputEmail" name="email" readonly style="opacity: 0.6; cursor: not-allowed;">
+				</div>
+
+				<div class="profile-form__group">
+					<label class="profile-form__label">Телефон</label>
+					<input type="tel" class="profile-form__input" id="inputPhone" name="phone" placeholder="+7 (999) 999-99-99">
+				</div>
+
+				<div class="profile-form__group">
+					<label class="profile-form__label">Адрес</label>
+					<textarea class="profile-form__textarea" id="inputAddress" name="address" placeholder="Введите ваш адрес"></textarea>
+				</div>
+
+				<div class="profile-actions">
+					<button type="button" class="btn--cancel" id="cancelBtn">Отмена</button>
+					<button type="submit" class="btn--save">Сохранить →</button>
+				</div>
+			</form>
+		</div>
+
+		<div class="profile-card">
+			<h2 class="profile-card__title">Статистика</h2>
+			
+			<div class="stats-grid">
+				<div class="stat-item">
+					<div class="stat-value" id="cartCount">0</div>
+					<div class="stat-label">В корзине</div>
+				</div>
+				<a href="orders.html" style="text-decoration: none; color: inherit;">
+					<div class="stat-item" style="cursor: pointer;">
+						<div class="stat-value" id="ordersCount">0</div>
+						<div class="stat-label">Заказов</div>
+					</div>
+				</a>
+				<div class="stat-item">
+					<div class="stat-value" id="regDateShort">-</div>
+					<div class="stat-label">С нами</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script src="./js/profile.js"></script>
+<script>
+	// Обновляем отображение даты регистрации
+	const profileJs = document.querySelector('script[src="./js/profile.js"]');
+	if (profileJs) {
+		profileJs.addEventListener('load', () => {
+			// Функция будет вызвана из profile.js
+		});
+	}
+</script>
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Вход - Panto</title>
+	<link rel="stylesheet" href="./css/main.css">
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			font-family: var(--font-main);
+			overflow-x: hidden;
+		}
+
+		.auth-page {
+			min-height: 100vh;
+			position: relative;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			background-image: url('./img/header/header-bg.jpg');
+			background-size: cover;
+			background-position: center;
+			background-attachment: fixed;
+			position: relative;
+		}
+
+		.auth-page::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			background: linear-gradient(135deg, rgba(13, 27, 57, 0.85) 0%, rgba(45, 47, 51, 0.9) 100%);
+			z-index: 1;
+		}
+
+		.auth-container {
+			position: relative;
+			z-index: 2;
+			width: 100%;
+			max-width: 500px;
+			padding: 20px;
+		}
+
+		.auth-header {
+			text-align: center;
+			margin-bottom: 50px;
+			animation: fadeInDown 0.8s ease-out;
+		}
+
+		.auth-welcome {
+			font-size: 16px;
+			letter-spacing: 4px;
+			text-transform: uppercase;
+			color: rgba(255, 255, 255, 0.8);
+			margin-bottom: 15px;
+			font-weight: 400;
+		}
+
+		.auth-title {
+			font-size: 64px;
+			font-weight: 700;
+			color: #ffffff;
+			margin-bottom: 10px;
+			letter-spacing: -1px;
+			font-family: 'Gilroy', sans-serif;
+		}
+
+		.auth-subtitle {
+			font-size: 18px;
+			color: rgba(255, 255, 255, 0.7);
+			letter-spacing: 2px;
+			text-transform: uppercase;
+			font-weight: 300;
+		}
+
+		.auth-form-wrapper {
+			background: rgba(255, 255, 255, 0.95);
+			backdrop-filter: blur(20px);
+			border-radius: 24px;
+			padding: 50px 40px;
+			box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+			animation: fadeInUp 0.8s ease-out 0.2s both;
+		}
+
+		.auth-form {
+			width: 100%;
+		}
+
+		.auth-form__group {
+			margin-bottom: 24px;
+			position: relative;
+		}
+
+		.auth-form__label {
+			display: block;
+			margin-bottom: 8px;
+			color: var(--text-color);
+			font-size: 14px;
+			font-weight: 600;
+			letter-spacing: 0.5px;
+		}
+
+		.auth-form__input {
+			width: 100%;
+			padding: 16px 20px;
+			border-radius: 12px;
+			border: 2px solid #e0e0e0;
+			font-size: 16px;
+			background: #ffffff;
+			color: var(--text-color);
+			transition: all 0.3s ease;
+			font-family: inherit;
+		}
+
+		.auth-form__input:focus {
+			outline: none;
+			border-color: var(--accent);
+			box-shadow: 0 0 0 4px rgba(229, 132, 17, 0.1);
+		}
+
+		.auth-form__input::placeholder {
+			color: #999;
+		}
+
+		.auth-btn {
+			width: 100%;
+			padding: 18px;
+			border-radius: 12px;
+			font-size: 16px;
+			font-weight: 600;
+			border: none;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			text-transform: uppercase;
+			letter-spacing: 1px;
+			margin-top: 10px;
+			background: var(--text-color);
+			color: #ffffff;
+		}
+
+		.auth-btn:hover {
+			background: #0a0a0a;
+			transform: translateY(-2px);
+			box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+		}
+
+		.auth-btn:active {
+			transform: translateY(0);
+		}
+
+		.auth-link {
+			text-align: center;
+			margin-top: 30px;
+			padding-top: 30px;
+			border-top: 1px solid #e0e0e0;
+		}
+
+		.auth-link a {
+			color: var(--accent);
+			text-decoration: none;
+			font-weight: 600;
+			font-size: 15px;
+			transition: color 0.3s ease;
+		}
+
+		.auth-link a:hover {
+			color: #d4730f;
+		}
+
+		.auth-link-text {
+			color: var(--text-muted);
+			margin-right: 8px;
+		}
+
+		@keyframes fadeInDown {
+			from {
+				opacity: 0;
+				transform: translateY(-30px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		@keyframes fadeInUp {
+			from {
+				opacity: 0;
+				transform: translateY(30px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		@media (max-width: 768px) {
+			.auth-title {
+				font-size: 48px;
+			}
+
+			.auth-form-wrapper {
+				padding: 40px 30px;
+			}
+
+			.auth-welcome {
+				font-size: 14px;
+			}
+
+			.auth-subtitle {
+				font-size: 16px;
+			}
+		}
+
+		@media (max-width: 480px) {
+			.auth-title {
+				font-size: 36px;
+			}
+
+			.auth-form-wrapper {
+				padding: 30px 20px;
+				border-radius: 20px;
+			}
+		}
+	</style>
+</head>
+<body>
+	<div class="auth-page">
+		<div class="auth-container">
+			<div class="auth-header">
+				<div class="auth-welcome">Добро пожаловать</div>
+				<h1 class="auth-title">Panto</h1>
+				<div class="auth-subtitle">Вход в аккаунт</div>
+			</div>
+
+			<div class="auth-form-wrapper">
+				<form id="loginForm" class="auth-form">
+					<div class="auth-form__group">
+						<label class="auth-form__label">Email</label>
+						<input 
+							class="auth-form__input" 
+							type="email" 
+							name="email" 
+							placeholder="your@email.com" 
+							required
+						>
+					</div>
+
+					<div class="auth-form__group">
+						<label class="auth-form__label">Пароль</label>
+						<input 
+							class="auth-form__input" 
+							type="password" 
+							name="password" 
+							placeholder="••••••••" 
+							required
+						>
+					</div>
+
+					<button type="submit" class="auth-btn">
+						Войти
+					</button>
+
+					<div class="auth-link">
+						<span class="auth-link-text">Нет аккаунта?</span>
+						<a href="register.html">Зарегистрироваться</a>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<script src="./js/auth.js"></script>
+	<script>
+		const loginForm = document.querySelector('#loginForm');
+		if (loginForm) {
+			loginForm.addEventListener('submit', async e => {
+				e.preventDefault();
+
+				const formData = Object.fromEntries(new FormData(loginForm));
+				const submitBtn = loginForm.querySelector('.auth-btn');
+				const originalText = submitBtn.textContent;
+
+				submitBtn.textContent = 'Вход...';
+				submitBtn.disabled = true;
+
+				try {
+					const res = await fetch('http://localhost:3000/api/auth/login', {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json' },
+						body: JSON.stringify(formData)
+					});
+
+					const data = await res.json();
+
+					if (!res.ok) {
+						alert(data.message || 'Ошибка входа. Проверьте email и пароль.');
+						submitBtn.textContent = originalText;
+						submitBtn.disabled = false;
+						return;
+					}
+
+					// Сохраняем токен
+					if (data.token) {
+						localStorage.setItem('token', data.token);
+						submitBtn.textContent = 'Успешно!';
+						submitBtn.style.background = '#4caf50';
+						
+						// Небольшая задержка для визуальной обратной связи
+						setTimeout(() => {
+							// Редирект на главную страницу
+							window.location.href = 'index.html';
+						}, 800);
+					} else {
+						throw new Error('Токен не получен');
+					}
+				} catch (error) {
+					console.error('Error:', error);
+					alert('Ошибка подключения к серверу. Убедитесь, что сервер запущен.');
+					submitBtn.textContent = originalText;
+					submitBtn.disabled = false;
+				}
+			});
+		}
+	</script>
+</body>
+</html>
