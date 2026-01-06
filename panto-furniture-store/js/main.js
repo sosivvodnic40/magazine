@@ -76,12 +76,12 @@ async function loadProducts() {
 					</div>
 
 					<div class="card__desc">
-						<a href="#!" class="card__category">${p.category}</a>
+						<a href="#!" class="card__category">${getCategoryName(p.category)}</a>
 						<h3 class="card__title">${p.title}</h3>
 						<div class="card__footer">
-							<div class="card__price">$${p.price}</div>
+							<div class="card__price">${p.price} ₸</div>
 							<button class="card__btn" data-id="${p._id}">
-								Add to cart
+								В корзину
 								<img src="./img/icons/plus.svg" alt="Add">
 							</button>
 						</div>
@@ -94,9 +94,17 @@ async function loadProducts() {
 	} catch (error) {
 		console.error('Error loading products:', error);
 		if (wrapper) {
-			wrapper.innerHTML = '<p style="text-align: center; padding: 40px; color: red;">Error loading products. Please try again later.</p>';
+			wrapper.innerHTML = '<p style="text-align: center; padding: 40px; color: red;">Ошибка загрузки товаров. Попробуйте позже.</p>';
 		}
 	}
+}
+
+// Функция для получения названия категории
+function getCategoryName(category) {
+	const categories = {
+		'leotard': 'Купальник'
+	};
+	return categories[category] || category;
 }
 
 loadProducts();

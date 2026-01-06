@@ -23,7 +23,7 @@ exports.createOrder = async (req, res) => {
       price: item.product.price
     }));
 
-    const order = await Order.create({
+    const order = Order.create({
       user_id: req.user.id,
       items: orderItems,
       total
@@ -40,9 +40,20 @@ exports.createOrder = async (req, res) => {
 
 exports.getMyOrders = async (req, res) => {
   try {
-    const orders = await Order.findByUserId(req.user.id);
-    res.json(orders);
+    const orders = Order.findByUserId(req.user.id);
+    // Фильтруем только null значения, но не фильтруем по количеству товаров
+    const validOrders = orders.filter(order => {
+      return order !== null && 
+             order !== undefined && 
+             order._id &&
+             order.items && 
+             Array.isArray(order.items);
+    });
+    
+    console.log(`Found ${validOrders.length} orders for user ${req.user.id}`);
+    res.json(validOrders);
   } catch (error) {
+    console.error('Error in getMyOrders:', error);
     res.status(500).json({ message: 'Error fetching orders', error: error.message });
   }
 };
@@ -50,7 +61,7 @@ exports.getMyOrders = async (req, res) => {
 exports.cancelOrder = async (req, res) => {
   try {
     const orderId = parseInt(req.params.id);
-    const order = await Order.findById(orderId);
+    const order = Order.findById(orderId);
     
     if (!order) {
       return res.status(404).json({ message: 'Order not found' });
@@ -71,7 +82,7 @@ exports.cancelOrder = async (req, res) => {
     }
     
     // Отменяем заказ
-    const updatedOrder = await Order.updateStatus(orderId, 'cancelled');
+    const updatedOrder = Order.updateStatus(orderId, 'cancelled');
     res.json(updatedOrder);
   } catch (error) {
     res.status(500).json({ message: 'Error cancelling order', error: error.message });

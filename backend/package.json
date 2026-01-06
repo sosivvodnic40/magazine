@@ -9,6 +9,7 @@
     "dev": "nodemon server.js",
     "init:db": "node src/database/init-json.js",
     "create:admin": "node src/scripts/createAdmin.js",
+    "update:orders": "node src/scripts/updateOrderStatus.js",
     "setup:env": "node create-env.js",
     "setup:atlas": "node setup-mongodb-atlas.js"
   },

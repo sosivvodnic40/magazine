@@ -24,14 +24,40 @@ async function loadOrders() {
 				location.href = 'login.html';
 				return;
 			}
-			throw new Error('Ошибка загрузки заказов');
+			
+			// Пытаемся получить сообщение об ошибке
+			let errorMessage = 'Ошибка загрузки заказов';
+			try {
+				const errorData = await res.json();
+				errorMessage = errorData.message || errorMessage;
+			} catch (e) {
+				// Игнорируем ошибку парсинга
+			}
+			
+			throw new Error(errorMessage);
 		}
 
-		ordersData = await res.json();
+		const data = await res.json();
+		
+		// Проверяем, что данные - массив
+		if (Array.isArray(data)) {
+			ordersData = data.filter(order => {
+				return order !== null && 
+				       order !== undefined && 
+				       order._id && 
+				       order.items && 
+				       Array.isArray(order.items);
+			});
+			console.log(`Loaded ${ordersData.length} orders`);
+		} else {
+			console.error('Invalid orders data format:', data);
+			ordersData = [];
+		}
+		
 		displayOrders();
 	} catch (error) {
 		console.error('Error loading orders:', error);
-		showError('Ошибка загрузки заказов');
+		showError('Ошибка загрузки заказов: ' + (error.message || 'Неизвестная ошибка'));
 	}
 }
 
@@ -52,17 +78,24 @@ function displayOrders() {
 	}
 
 	container.innerHTML = ordersData.map(order => {
+		// Проверяем, что заказ валидный
+		if (!order || !order._id) {
+			console.warn('Invalid order:', order);
+			return '';
+		}
+		
 		const status = order.status || 'pending';
 		const statusText = getStatusText(status);
 		const statusClass = getStatusClass(status);
-		const date = new Date(order.createdAt).toLocaleDateString('ru-RU', {
+		const date = order.createdAt ? new Date(order.createdAt).toLocaleDateString('ru-RU', {
 			year: 'numeric',
 			month: 'long',
 			day: 'numeric',
 			hour: '2-digit',
 			minute: '2-digit'
-		});
-		const canCancel = status === 'pending' || status === 'processing';
+		}) : 'Дата не указана';
+		const canCancel = status === 'pending' || status === 'processing' || status === 'packed';
+		const items = order.items || [];
 
 		return `
 			<div class="order-card" data-order-id="${order._id}">
@@ -74,23 +107,32 @@ function displayOrders() {
 					</div>
 					<div class="order-total">
 						<div class="order-total-label">Сумма заказа</div>
-						<div class="order-total-value">$${order.total.toFixed(2)}</div>
+						<div class="order-total-value">$${(order.total || 0).toFixed(2)}</div>
 					</div>
 				</div>
 				<div class="order-items">
-					${order.items.slice(0, 3).map(item => `
-						<div class="order-item">
-							<img src="${item.product.image}" alt="${item.product.title}" class="order-item__image">
-							<div class="order-item__info">
-								<div class="order-item__title">${item.product.title}</div>
-								<div class="order-item__category">${item.product.category}</div>
-								<div class="order-item__quantity">Количество: ${item.quantity}</div>
+					${items.length > 0 ? items.slice(0, 3).map(item => {
+						if (!item || !item.product) return '';
+						return `
+							<div class="order-item">
+								<img src="${item.product.image || './img/products/chair-01.png'}" alt="${item.product.title || 'Товар'}" class="order-item__image">
+								<div class="order-item__info">
+									<div class="order-item__title">${item.product.title || 'Неизвестный товар'}</div>
+									<div class="order-item__category">${item.product.category || ''}</div>
+									<div class="order-item__quantity">Количество: ${item.quantity || 1}</div>
+								</div>
+								<div class="order-item__price">$${((item.product.price || 0) * (item.quantity || 1)).toFixed(2)}</div>
 							</div>
-							<div class="order-item__price">$${(item.product.price * item.quantity).toFixed(2)}</div>
-						</div>
-					`).join('')}
-					${order.items.length > 3 ? `<div style="text-align: center; color: rgba(255,255,255,0.6); padding: 10px;">И еще ${order.items.length - 3} товар(ов)</div>` : ''}
+						`;
+					}).join('') : '<div style="text-align: center; color: rgba(255,255,255,0.6); padding: 20px;">Товары не найдены</div>'}
+					${items.length > 3 ? `<div style="text-align: center; color: rgba(255,255,255,0.6); padding: 10px;">И еще ${items.length - 3} товар(ов)</div>` : ''}
 				</div>
+				${order.status !== 'cancelled' && order.status !== 'delivered' ? `
+					<div class="delivery-timeline">
+						<div class="timeline-title">Этапы доставки</div>
+						${renderDeliveryTimeline(order)}
+					</div>
+				` : ''}
 				<div class="order-actions">
 					<button class="btn btn--view" onclick="viewOrder('${order._id}')">Подробнее</button>
 					${canCancel ? `<button class="btn btn--cancel" onclick="cancelOrder('${order._id}')">Отменить заказ</button>` : ''}
@@ -100,12 +142,62 @@ function displayOrders() {
 	}).join('');
 }
 
+// Отображение временной шкалы доставки
+function renderDeliveryTimeline(order) {
+	const statusFlow = ['pending', 'processing', 'packed', 'shipped', 'in_transit', 'delivered'];
+	const currentStatus = order.status || 'pending';
+	const currentIndex = statusFlow.indexOf(currentStatus);
+	const statusHistory = order.statusHistory || [];
+	
+	const statusInfo = {
+		'pending': { title: 'Заказ создан', message: 'Ваш заказ принят и ожидает обработки' },
+		'processing': { title: 'В обработке', message: 'Заказ обрабатывается нашим отделом' },
+		'packed': { title: 'Собран', message: 'Заказ собран и готов к отправке' },
+		'shipped': { title: 'Отправлен', message: 'Заказ отправлен со склада' },
+		'in_transit': { title: 'В пути', message: 'Заказ находится в пути к вам' },
+		'delivered': { title: 'Доставлен', message: 'Заказ успешно доставлен' }
+	};
+	
+	return `
+		<div class="timeline-steps">
+			${statusFlow.map((status, index) => {
+				const isCompleted = index < currentIndex;
+				const isActive = index === currentIndex;
+				const isCancelled = order.status === 'cancelled';
+				
+				// Находим запись в истории для этого статуса
+				const historyEntry = statusHistory.find(h => h.status === status);
+				const date = historyEntry ? new Date(historyEntry.date).toLocaleDateString('ru-RU', {
+					day: 'numeric',
+					month: 'short',
+					hour: '2-digit',
+					minute: '2-digit'
+				}) : '';
+				
+				const info = statusInfo[status];
+				
+				return `
+					<div class="timeline-step ${isCompleted ? 'completed' : ''} ${isActive && !isCancelled ? 'active' : ''}">
+						<div class="timeline-step-content">
+							<div class="timeline-step-title">${info.title}</div>
+							<div class="timeline-step-message">${info.message}</div>
+							${date ? `<div class="timeline-step-date">${date}</div>` : ''}
+						</div>
+					</div>
+				`;
+			}).join('')}
+		</div>
+	`;
+}
+
 // Получение текста статуса
 function getStatusText(status) {
 	const statusMap = {
 		'pending': 'Ожидает обработки',
 		'processing': 'В обработке',
+		'packed': 'Собран',
 		'shipped': 'Отправлен',
+		'in_transit': 'В пути',
 		'delivered': 'Доставлен',
 		'cancelled': 'Отменен'
 	};
@@ -145,6 +237,12 @@ function viewOrder(orderId) {
 			<div style="color: rgba(255, 255, 255, 0.6); margin-bottom: 10px;">Дата заказа: ${date}</div>
 			<span class="order-status ${statusClass}">${statusText}</span>
 		</div>
+		${order.status !== 'cancelled' && order.status !== 'delivered' ? `
+			<div class="delivery-timeline" style="margin-bottom: 30px;">
+				<div class="timeline-title">Этапы доставки</div>
+				${renderDeliveryTimeline(order)}
+			</div>
+		` : ''}
 		<div style="margin-bottom: 30px;">
 			<h3 style="font-family: 'Playfair Display', serif; font-size: 24px; margin-bottom: 20px; color: #ffffff;">Товары в заказе</h3>
 			${order.items.map(item => `

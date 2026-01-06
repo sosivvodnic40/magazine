@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Мои заказы - Panto</title>
+	<title>Мои заказы - QazaqGymnastics</title>
 	<link rel="stylesheet" href="./css/main.css">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -172,6 +172,129 @@
 			background: rgba(244, 67, 54, 0.2);
 			border: 1px solid rgba(244, 67, 54, 0.5);
 			color: #f44336;
+		}
+
+		.order-status.packed {
+			background: rgba(255, 152, 0, 0.2);
+			border: 1px solid rgba(255, 152, 0, 0.5);
+			color: #ff9800;
+		}
+
+		.order-status.shipped {
+			background: rgba(156, 39, 176, 0.2);
+			border: 1px solid rgba(156, 39, 176, 0.5);
+			color: #9c27b0;
+		}
+
+		.order-status.in_transit {
+			background: rgba(63, 81, 181, 0.2);
+			border: 1px solid rgba(63, 81, 181, 0.5);
+			color: #3f51b5;
+		}
+
+		.delivery-timeline {
+			margin-top: 30px;
+			padding: 30px;
+			background: rgba(255, 255, 255, 0.05);
+			border-radius: 16px;
+			border: 1px solid rgba(255, 255, 255, 0.1);
+		}
+
+		.timeline-title {
+			font-family: 'Playfair Display', serif;
+			font-size: 24px;
+			font-weight: 600;
+			margin-bottom: 30px;
+			color: #ffffff;
+		}
+
+		.timeline-steps {
+			position: relative;
+			padding-left: 40px;
+		}
+
+		.timeline-steps::before {
+			content: '';
+			position: absolute;
+			left: 15px;
+			top: 0;
+			bottom: 0;
+			width: 2px;
+			background: rgba(255, 255, 255, 0.1);
+		}
+
+		.timeline-step {
+			position: relative;
+			margin-bottom: 30px;
+			padding-left: 30px;
+		}
+
+		.timeline-step::before {
+			content: '';
+			position: absolute;
+			left: -25px;
+			top: 5px;
+			width: 20px;
+			height: 20px;
+			border-radius: 50%;
+			background: rgba(255, 255, 255, 0.1);
+			border: 2px solid rgba(255, 255, 255, 0.2);
+			z-index: 1;
+			transition: all 0.3s ease;
+		}
+
+		.timeline-step.completed::before {
+			background: #4caf50;
+			border-color: #4caf50;
+			box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.2);
+		}
+
+		.timeline-step.active::before {
+			background: #64b5f6;
+			border-color: #64b5f6;
+			box-shadow: 0 0 0 4px rgba(100, 181, 246, 0.2);
+			animation: pulse 2s infinite;
+		}
+
+		@keyframes pulse {
+			0%, 100% { transform: scale(1); }
+			50% { transform: scale(1.1); }
+		}
+
+		.timeline-step-content {
+			background: rgba(255, 255, 255, 0.03);
+			padding: 20px;
+			border-radius: 12px;
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			transition: all 0.3s ease;
+		}
+
+		.timeline-step.completed .timeline-step-content {
+			background: rgba(76, 175, 80, 0.1);
+			border-color: rgba(76, 175, 80, 0.3);
+		}
+
+		.timeline-step.active .timeline-step-content {
+			background: rgba(100, 181, 246, 0.1);
+			border-color: rgba(100, 181, 246, 0.3);
+		}
+
+		.timeline-step-title {
+			font-weight: 600;
+			font-size: 18px;
+			color: #ffffff;
+			margin-bottom: 8px;
+		}
+
+		.timeline-step-message {
+			font-size: 14px;
+			color: rgba(255, 255, 255, 0.7);
+			margin-bottom: 8px;
+		}
+
+		.timeline-step-date {
+			font-size: 12px;
+			color: rgba(255, 255, 255, 0.5);
 		}
 
 		.order-total {

@@ -2,9 +2,11 @@
 	position: relative;
 	padding-top: 40px;
 
-	background-color: var(--footer-bg);
+	background: linear-gradient(135deg, rgba(255, 107, 157, 0.1) 0%, rgba(255, 255, 255, 0.95) 50%, rgba(255, 107, 157, 0.1) 100%);
 	background-image: url('./../img/header/header-bg.jpg');
 	background-size: cover;
+	background-position: center;
+	background-blend-mode: overlay;
 	aspect-ratio: 1440 / 1084;
 
 	color: var(--header-text-color);
